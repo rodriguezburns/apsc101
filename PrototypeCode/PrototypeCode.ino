@@ -259,14 +259,14 @@ void cycle(void) {
 
   forwardPump.setSpeed(forwardSpeed);
   reversePump.setSpeed(255);
-  reversePump.run(FORWARD);
-  //forwardPump.run(FORWARD);
+  //reversePump.run(FORWARD);
+  forwardPump.run(FORWARD);
 
-  //delay((1000 * (volumeToTrough / REVERSE_RATE)));
+  delay((1000 * (volumeToTrough / REVERSE_RATE)));
 
-  //forwardPump.run(RELEASE);
+  forwardPump.run(RELEASE);
 
-  while (false && (TDS > TDS_SETPOINT * 0.90)) {
+  while (INDIVIDUAL_TESTING || (TDS > TDS_SETPOINT * 0.90)) {
     if (digitalRead(ESTOP_BUTTON) == LOW) {
       emergencyStop();
     }
