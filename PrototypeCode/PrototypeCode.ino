@@ -13,8 +13,8 @@
 #define PH_SETPOINT 7.5
 
 // pH CALIBRATION VALUES
-#define PH_V4 1.271
-#define PH_V7 1.800
+#define PH_V4 1.800
+#define PH_V7 1.271
 #define PH_RANGE 0.2
 
 // PIN DEFINITIONS
