@@ -10,7 +10,7 @@
 
 // SETPOINT DEFINITIONS
 #define TDS_SETPOINT 1500
-#define PH_SETPOINT 6.5
+#define PH_SETPOINT 7.5
 
 // pH CALIBRATION VALUES
 #define PH_V4 1.789
@@ -131,13 +131,13 @@ void setup() {
   //mixing();
 
   // SECOND STEP: NUTRIENT DISPENSING
-  //nutrientDispensing();
+  nutrientDispensing();
 
   // THIRD STEP: BALANCE pH
   //phBalancing();
 
   // FOURTH STEP: CYCLE
-  cycle();
+  //cycle();
 
   // FIFTH STEP: END
   /*forwardPump.run(RELEASE);
@@ -182,24 +182,6 @@ void mixing(void) {
   display.display();
 
   startMagneticStirring();
-
-  float pH = pHRead();
-  float TDS = TDSRead();
-
-  while (true) {
-    if (digitalRead(ESTOP_BUTTON) == LOW) {
-      emergencyStop();
-    }
-
-    pH = pHRead();
-    TDS = TDSRead();
-
-    displayMeasurements(2, TDS, pH);
-
-    delay(750);
-
-    Serial.println("LOOP");
-  }
 }
 
 // Keep checking the emergency stop during both movement and holds.
@@ -250,7 +232,7 @@ void nutrientDispensing(void) {
   TDS = TDSRead();
 
   // Keep repeating in the current debug mode.
-  while (INDIVIDUAL_TESTING || (TDS < TDS_SETPOINT)) {
+  while ((TDS < TDS_SETPOINT)) {
     if (digitalRead(ESTOP_BUTTON) == LOW) {
       emergencyStop();
     }
@@ -268,22 +250,23 @@ void nutrientDispensing(void) {
 }
 
 void cycle(void) {
-  float volumeToTrough = M_PI * pow(3.5, 2) * 3;
+  float volumeToTrough = M_PI * pow(3, 2) * 3;
 
-  int forwardSpeed = (int)(190 * (REVERSE_RATE / FORWARD_RATE));
-
+  //int forwardSpeed = (int)(255 * (REVERSE_RATE / FORWARD_RATE));
+  int forwardSpeed = 65;
   Serial.print("DEBUG(cycle): forward speed ");
   Serial.println(forwardSpeed);
 
   forwardPump.setSpeed(forwardSpeed);
   reversePump.setSpeed(255);
-  forwardPump.run(BACKWARD);
-
-  delay(1000 * (volumeToTrough / REVERSE_RATE));
-
   reversePump.run(FORWARD);
+  //forwardPump.run(FORWARD);
 
-  while (INDIVIDUAL_TESTING || (TDS > TDS_SETPOINT * 0.90)) {
+  //delay((1000 * (volumeToTrough / REVERSE_RATE)));
+
+  //forwardPump.run(RELEASE);
+
+  while (false && (TDS > TDS_SETPOINT * 0.90)) {
     if (digitalRead(ESTOP_BUTTON) == LOW) {
       emergencyStop();
     }
@@ -293,7 +276,24 @@ void cycle(void) {
 
     displayMeasurements(2, TDS, pH);
 
-    delay(750);
+    /*forwardPump.run(FORWARD);
+    delay(950);
+
+    forwardPump.run(RELEASE);
+    reversePump.run(FORWARD);
+    delay(250);
+    reversePump.run(RELEASE);*/
+
+    reversePump.run(FORWARD);
+    delay(475);
+
+    reversePump.run(RELEASE);
+    forwardPump.run(FORWARD);
+    delay(275);
+
+    forwardPump.run(RELEASE);
+
+    //delay(750);
   }
 }
 
@@ -328,6 +328,7 @@ void displayMeasurements(int stage, float tds, float ph) {
     break;
   case 1:
     display.println(F("Balancing pH..."));
+    display.println(F("(pH calib. drift)"));
     break;
   case 2:
     display.println(F("Running cycle..."));
@@ -347,7 +348,7 @@ float pHRead(void) {
   // determine slope
   float slope = (7.0 - 4.0) / (PH_V7 - PH_V4);
   // determine calibration offset
-  float calibrationOffset = 7.0 - (slope - PH_V7);
+  float calibrationOffset = 7.0 - (slope * PH_V7);
 
   float probeVoltage = analogRead(PH_PROBE) * (5.0 / 1023.0);
 
