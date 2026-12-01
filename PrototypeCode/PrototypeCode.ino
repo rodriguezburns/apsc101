@@ -96,12 +96,18 @@ void setup() {
   display.println(F("Please fill tank to required level."));
   display.display();
 
+#if !INDIVIDUAL_TESTING
   Serial.println("DEBUG: waiting for water level");
+
+/*
+bring back later
 
   while (digitalRead(LIQUID_LEVEL_SENSOR) ==
          HIGH) { // while no water is detected
     continue;    // do nothing
   }
+
+*/
 
   Serial.println("DEBUG: water level adequate, continuing");
 
@@ -124,20 +130,29 @@ void setup() {
   while (digitalRead(START_BUTTON) == HIGH) {
     continue; // do nothing until start button is pulled LOW
   }
+#endif
 
   Serial.println("DEBUG: starting mixing subassembly");
 
+  //reversePump.setSpeed(255);
+  //reversePump.run(FORWARD);
+  //for(;;);
+
   // FIRST STEP: START MIXING
-  //mixing();
+  mixing();
 
   // SECOND STEP: NUTRIENT DISPENSING
-  nutrientDispensing();
+  nutrientDispensing(); 
 
   // THIRD STEP: BALANCE pH
-  //phBalancing();
+  phBalancing();
 
   // FOURTH STEP: CYCLE
-  //cycle();
+  cycle();
+
+  // ** DEBUG PH 
+  Serial.print("pH: ");
+  Serial.println(pHRead(), 2);
 
   // FIFTH STEP: END
   /*forwardPump.run(RELEASE);
@@ -239,7 +254,7 @@ void nutrientDispensing(void) {
 
     pH = pHRead();
     TDS = TDSRead();
-    displayMeasurements(1, TDS, pH);
+    displayMeasurements(2, TDS, pH);
 
     if (digitalRead(ESTOP_BUTTON) == LOW) {
       emergencyStop();
@@ -250,10 +265,10 @@ void nutrientDispensing(void) {
 }
 
 void cycle(void) {
-  float volumeToTrough = M_PI * pow(3, 2) * 3;
+  float volumeToTrough = M_PI * pow(3.5, 2) * 3;
 
   //int forwardSpeed = (int)(255 * (REVERSE_RATE / FORWARD_RATE));
-  int forwardSpeed = 65;
+  int forwardSpeed = 88;
   Serial.print("DEBUG(cycle): forward speed ");
   Serial.println(forwardSpeed);
 
@@ -285,11 +300,11 @@ void cycle(void) {
     reversePump.run(RELEASE);*/
 
     reversePump.run(FORWARD);
-    delay(475);
+    delay(712); // 475*1.5
 
     reversePump.run(RELEASE);
     forwardPump.run(FORWARD);
-    delay(275);
+    delay(316.25); // 210.83*1.5 
 
     forwardPump.run(RELEASE);
 
@@ -297,6 +312,8 @@ void cycle(void) {
   }
 }
 
+// Previous pH-based version (remove the comment and replace the timed version to restore):
+/*
 void phBalancing(void) {
   for (;;) {
     if (digitalRead(ESTOP_BUTTON) == LOW) {
@@ -318,6 +335,25 @@ void phBalancing(void) {
   }
 }
 
+*/
+
+void phBalancing(void) {
+  const unsigned long PH_DOSE_MS = 30000; // Adjust pump run time here (milliseconds).
+  if (digitalRead(ESTOP_BUTTON) == LOW) {
+    emergencyStop();
+  }
+  pH = pHRead();
+  TDS = TDSRead();
+  displayMeasurements(1, TDS, pH);
+  Serial.print(F("DEBUG(phBalancing): timed dose, ms="));
+  Serial.println(PH_DOSE_MS);
+  pHPump.setSpeed(255);
+  pHPump.run(BACKWARD); // Same direction as the existing dispensepHSolution().
+  waitWithEmergencyStop(PH_DOSE_MS);
+  pHPump.run(RELEASE);
+  Serial.println(F("DEBUG(phBalancing): timed dose complete"));  
+}
+
 void displayMeasurements(int stage, float tds, float ph) {
   display.clearDisplay();
   display.setCursor(0, 0);
@@ -328,7 +364,7 @@ void displayMeasurements(int stage, float tds, float ph) {
     break;
   case 1:
     display.println(F("Balancing pH..."));
-    display.println(F("(pH calib. drift)"));
+    display.println(F("pH probe not functional"));
     break;
   case 2:
     display.println(F("Running cycle..."));
@@ -405,7 +441,7 @@ void dispensepHSolution(void) {
   float volume = 1;
   pHPump.setSpeed(
       255); // Set the speed of pump. Uses an 8 bit value, 255 = 100% speed.
-  pHPump.run(FORWARD);
+  pHPump.run(BACKWARD);
 
   delay(1000 * (volume / PH_RATE));
 

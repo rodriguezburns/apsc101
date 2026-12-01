@@ -17,8 +17,8 @@
 // Enter Your actual values for v4 and v7 from the Calibration Code here: 
 // These are place holder values, replace with your actual value
 
-const float v4 = 1.271;
-const float v7 = 1.800;
+const float v7 = 1.271;
+const float v4 = 1.800;
 
 // This part automatically calculates the slope and offset values
 // These values are used below in the 
