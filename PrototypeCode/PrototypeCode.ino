@@ -6,10 +6,10 @@
 #include <math.h>
 #include <Servo.h>
 
-#define INDIVIDUAL_TESTING true
+#define INDIVIDUAL_TESTING false
 
 // SETPOINT DEFINITIONS
-#define TDS_SETPOINT 1500
+#define TDS_SETPOINT 750
 #define PH_SETPOINT 7.5
 
 // pH CALIBRATION VALUES
@@ -102,13 +102,14 @@ void setup() {
 /*
 bring back later
 
+
+*/
+
   while (digitalRead(LIQUID_LEVEL_SENSOR) ==
          HIGH) { // while no water is detected
     continue;    // do nothing
   }
-
-*/
-
+  
   Serial.println("DEBUG: water level adequate, continuing");
 
   // Display text on start instructing user to press START to start cycle
@@ -155,11 +156,20 @@ bring back later
   Serial.println(pHRead(), 2);
 
   // FIFTH STEP: END
-  /*forwardPump.run(RELEASE);
+  forwardPump.run(RELEASE);
+
+  reversePump.run(FORWARD);
 
   delay(1000 * (volumeToTrough / REVERSE_RATE));
 
-  reversePump.run(RELEASE);*/
+  reversePump.run(RELEASE);
+
+  for (int speed = 255; speed >= 0; speed -= 5) {
+    Serial.print("DEBUG(setup): current speed ");
+    Serial.println(speed);
+    mixingMotor.setSpeed(speed);
+    delay(30);
+  }
 
   display.clearDisplay();
   display.setTextSize(1);
@@ -247,7 +257,7 @@ void nutrientDispensing(void) {
   TDS = TDSRead();
 
   // Keep repeating in the current debug mode.
-  while ((TDS < TDS_SETPOINT)) {
+  while ((TDS < (((2 / 3) * TDS_SETPOINT)))) {
     if (digitalRead(ESTOP_BUTTON) == LOW) {
       emergencyStop();
     }
@@ -281,7 +291,7 @@ void cycle(void) {
 
   forwardPump.run(RELEASE);
 
-  while (INDIVIDUAL_TESTING || (TDS > TDS_SETPOINT * 0.90)) {
+  while (INDIVIDUAL_TESTING || (TDS > TDS_SETPOINT * 0.80)) {
     if (digitalRead(ESTOP_BUTTON) == LOW) {
       emergencyStop();
     }
@@ -300,7 +310,7 @@ void cycle(void) {
     reversePump.run(RELEASE);*/
 
     reversePump.run(FORWARD);
-    delay(712); // 475*1.5
+    delay(750); // 475*1.5
 
     reversePump.run(RELEASE);
     forwardPump.run(FORWARD);
@@ -338,7 +348,7 @@ void phBalancing(void) {
 */
 
 void phBalancing(void) {
-  const unsigned long PH_DOSE_MS = 30000; // Adjust pump run time here (milliseconds).
+  const unsigned long PH_DOSE_MS = 30000; // Adjust pump run time here (milliseconds)
   if (digitalRead(ESTOP_BUTTON) == LOW) {
     emergencyStop();
   }
