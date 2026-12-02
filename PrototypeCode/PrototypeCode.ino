@@ -257,7 +257,7 @@ void nutrientDispensing(void) {
   TDS = TDSRead();
 
   // Keep repeating in the current debug mode.
-  while ((TDS < (((2 / 3) * TDS_SETPOINT)))) {
+  while ((TDS < (((0.67) * TDS_SETPOINT)))) {
     if (digitalRead(ESTOP_BUTTON) == LOW) {
       emergencyStop();
     }
