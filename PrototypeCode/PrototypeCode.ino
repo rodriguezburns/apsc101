@@ -9,7 +9,7 @@
 #define INDIVIDUAL_TESTING false
 
 // SETPOINT DEFINITIONS
-#define TDS_SETPOINT 750
+#define TDS_SETPOINT 750.0
 #define PH_SETPOINT 7.5
 
 // pH CALIBRATION VALUES
@@ -271,6 +271,7 @@ void nutrientDispensing(void) {
     }
     moveNutrientServo(SERVO_HOME_DEG, SERVO_DISPENSE_DEG);
     moveNutrientServo(SERVO_DISPENSE_DEG, SERVO_HOME_DEG);
+    delay(10000);
   }
 }
 
